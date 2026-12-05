@@ -28,15 +28,8 @@ function initializeSienna() {
     });
 }
 
-function checkReadyState() {
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
-        // Document is ready, call the initialization function
-        initializeSienna();
-
-        // Remove the event listener to ensure it's only executed once
-        document.removeEventListener('readystatechange', checkReadyState);
-    }
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeSienna, { once: true });
+} else {
+    initializeSienna();
 }
-
-// Use readystatechange for async support
-document.addEventListener("readystatechange", checkReadyState);

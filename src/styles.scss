@@ -376,6 +376,17 @@ html[data-pd-theme="dark"] .asw-menu {
   }
 }
 
+// Only transitions owned by the widget follow the effective motion setting.
+:root[data-asw-reduced-motion] :is(
+  .asw-menu,
+  .asw-menu-header div[role="button"],
+  .asw-btn,
+  .asw-plus,
+  .asw-minus
+) {
+  transition: none !important;
+}
+
 @media only screen and (max-width: 420px) {
   .asw-items {
     grid-template-columns: repeat(2, minmax(0, 1fr));

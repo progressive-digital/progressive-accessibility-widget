@@ -10,7 +10,8 @@ import adjustLineHeight from "../../tools/adjustLineHeight";
 import adjustFontWeight from "../../tools/adjustFontWeight";
 
 export default function renderTools() {
-    let { states } = getSettings();
+    const { states = {} } = getSettings();
+    stopAnimations(states['stop-animations']);
 
     highlightTitle(states['highlight-title']);
     highlightLinks(states['highlight-links']);
@@ -22,6 +23,5 @@ export default function renderTools() {
     readableFont(states['readable-font']);
 
     readingGuide(states['readable-guide']);
-    stopAnimations(states['stop-animations']);
     bigCursor(states['big-cursor']);
 }

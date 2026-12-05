@@ -63,3 +63,56 @@ For recalculation font size, you need to add `data-aws-breakpoints` to the body 
 ```html
 <body data-aws-breakpoints="{&quot;xs&quot;:&quot;all and (max-width: 575px)&quot;,&quot;md&quot;:&quot;all and (min-width: 576px) and (max-width: 991px)&quot;,&quot;lg&quot;:&quot;all and (min-width: 992px)&quot;}">
 ```
+
+### Reduced motion
+
+The widget combines the operating system's `prefers-reduced-motion: reduce`
+with its **Stop Animations** setting. Either preference enables reduced motion.
+The existing `html.asw-stop-animations` class and `states["stop-animations"]`
+cookie value still represent the widget setting alone.
+
+For host CSS, opt individual components into the effective state. Keep the
+media query for the period before the widget initializes and for pages without
+the widget:
+
+```css
+html[data-asw-reduced-motion] .decorative-effect {
+  animation: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decorative-effect {
+    animation: none;
+    transition: none;
+  }
+}
+```
+
+The widget adds `data-asw-reduced-motion` to `html` only while effective
+reduced motion is enabled. Check for the attribute's presence in JavaScript.
+The native media query also covers the period before initialization:
+
+```js
+function prefersReducedMotion() {
+  return document.documentElement.hasAttribute("data-asw-reduced-motion") ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+document.addEventListener("asw:reduced-motion-change", ({ detail }) => {
+  updateDecorativeMotion(detail.reducedMotion);
+});
+updateDecorativeMotion(prefersReducedMotion());
+```
+
+The document event fires once on initialization and when either preference
+changes, including when the other preference keeps the effective value
+unchanged. Its detail contains three booleans. `reducedMotion` is the effective
+value, `widgetEnabled` is the local setting, and `systemReducedMotion` is the OS
+preference. The state is updated before the event fires. A consumer that attaches
+later can read the current value directly.
+
+Keep reduced-motion states usable. For example, stop decorative loops and
+parallax, and show content directly in its final state. A component that uses
+a transition to complete a functional change must still complete that change
+when the transition is skipped.
