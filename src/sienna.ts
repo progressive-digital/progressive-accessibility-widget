@@ -1,4 +1,5 @@
-import { getSettings, saveSettings } from "./storage";
+import { getSettings, getState, saveSettings } from "./storage";
+import stopAnimations from "./tools/stopAnimations";
 import runAccessibility from "./views/menu/runAccessibility";
 import { renderWidget } from "./views/widget/widget"
 
@@ -29,7 +30,8 @@ export default function sienna(args?: ISeinnaSettings) {
         
         runAccessibility();
     } catch(e) {
-        // silent error
+        // Still publish the motion preference if settings or another tool fail.
+        stopAnimations(getState("stop-animations"));
     }
 
     options = {

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Publish the combined system and Stop Animations preference for host components. The widget reduces its own transitions. Its existing content rules continue to apply only when the widget setting is explicitly enabled.
+
 ## 1.0.8 - 2026-11-05
 
 - At 100% font size the widget no longer writes inline font sizes, so CSS that loads later keeps working.
