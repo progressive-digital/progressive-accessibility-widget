@@ -69,7 +69,9 @@ For recalculation font size, you need to add `data-aws-breakpoints` to the body 
 The widget combines the operating system's `prefers-reduced-motion: reduce`
 with its **Stop Animations** setting. Either preference enables reduced motion.
 The existing `html.asw-stop-animations` class and `states["stop-animations"]`
-cookie value still represent the widget setting alone.
+cookie value still represent the widget setting alone. Explicitly enabling
+the widget setting also applies its existing CSS rules within the supported
+content roots. The OS preference alone leaves those legacy rules inactive.
 
 For host CSS, opt individual components into the effective state. Keep the
 media query for the period before the widget initializes and for pages without

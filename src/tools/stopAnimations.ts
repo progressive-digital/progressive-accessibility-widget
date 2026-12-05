@@ -1,3 +1,19 @@
+import { injectToolCSS } from "../utils/cssGenerator";
+import IToolConfig from "../types/IToolConfig";
+import { withinContentRoots } from "../enum/Selectors";
+
+export const stopAnimationsConfig: IToolConfig = {
+    id: "stop-animations",
+    selector: `html`,
+    childrenSelector: withinContentRoots(['', '*']),
+    styles: {
+        'transition': 'none',
+        'animation-fill-mode': 'forwards',
+        'animation-iteration-count': '1',
+        'animation-duration': '.01s'
+    }
+}
+
 interface MotionState {
     reducedMotion: boolean;
     widgetEnabled: boolean;
@@ -10,11 +26,7 @@ let current: MotionState | undefined;
 function publish(widgetEnabled: boolean) {
     const systemReducedMotion = media?.matches ?? false;
     const reducedMotion = widgetEnabled || systemReducedMotion;
-    const root = document.documentElement;
-
-    // The legacy class describes the stored widget choice, not the OS setting.
-    root.classList.toggle("asw-stop-animations", widgetEnabled);
-    root.toggleAttribute("data-asw-reduced-motion", reducedMotion);
+    document.documentElement.toggleAttribute("data-asw-reduced-motion", reducedMotion);
 
     if (
         current?.widgetEnabled === widgetEnabled &&
@@ -40,5 +52,9 @@ export default function stopAnimations(enable = false) {
         }
     }
 
-    publish(Boolean(enable));
+    const widgetEnabled = Boolean(enable);
+    if (current?.widgetEnabled !== widgetEnabled) {
+        injectToolCSS({ ...stopAnimationsConfig, enable: widgetEnabled });
+    }
+    publish(widgetEnabled);
 }

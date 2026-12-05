@@ -11,6 +11,7 @@ const { outputText } = ts.transpileModule(source, {
 
 function setup(initialSystemPreference = false) {
   const attributes = new Set();
+  const legacyChanges = [];
   const classes = new Set();
   const set = (values) => (name, enabled) => enabled ? values.add(name) : values.delete(name);
   const document = new EventTarget();
@@ -43,10 +44,21 @@ function setup(initialSystemPreference = false) {
       ...detail,
       attribute: attributes.has('data-asw-reduced-motion'),
       legacyClass: classes.has('asw-stop-animations'),
+      legacyStyles: legacyChanges.at(-1)?.enable === true,
     });
   });
   const exports = {};
-  runInNewContext(outputText, { document, window, CustomEvent, exports });
+  function require(name) {
+    if (name === '../enum/Selectors') return { withinContentRoots: (selectors) => selectors };
+    assert.equal(name, '../utils/cssGenerator');
+    return {
+      injectToolCSS(config) {
+        legacyChanges.push(config);
+        document.documentElement.classList.toggle(`asw-${config.id}`, config.enable);
+      },
+    };
+  }
+  runInNewContext(outputText, { document, window, CustomEvent, exports, require });
   return {
     apply: exports.default,
     setSystemPreference(matches) {
@@ -54,6 +66,7 @@ function setup(initialSystemPreference = false) {
       media.dispatchEvent(new Event('change'));
     },
     events,
+    legacyChanges,
     get subscriptions() { return subscriptions; },
     get queries() { return queries; },
     preservesNativeMatchMedia: () => window.matchMedia === originalMatchMedia,
@@ -62,7 +75,7 @@ function setup(initialSystemPreference = false) {
 
 function snapshot(widgetEnabled, systemReducedMotion) {
   const reducedMotion = widgetEnabled || systemReducedMotion;
-  return { reducedMotion, widgetEnabled, systemReducedMotion, attribute: reducedMotion, legacyClass: widgetEnabled };
+  return { reducedMotion, widgetEnabled, systemReducedMotion, attribute: reducedMotion, legacyClass: widgetEnabled, legacyStyles: widgetEnabled };
 }
 
 test('initializes with either preference, and removes the attribute when both are off', () => {
@@ -91,6 +104,13 @@ test('combines toggles and live OS changes without duplicate listeners or events
     snapshot(false, true),
     snapshot(false, false),
   ]);
+  assert.deepEqual(fixture.legacyChanges.map(({ enable }) => enable), [false, true, false]);
+  assert.deepEqual({ ...fixture.legacyChanges[1].styles }, {
+    transition: 'none',
+    'animation-fill-mode': 'forwards',
+    'animation-iteration-count': '1',
+    'animation-duration': '.01s',
+  });
   assert.equal(fixture.subscriptions, 1);
   assert.equal(fixture.queries, 1);
   assert.ok(fixture.preservesNativeMatchMedia());

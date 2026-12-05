@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Publish the combined system and Stop Animations preference for host components. The widget reduces its own transitions and leaves host components in control of their motion.
+- Publish the combined system and Stop Animations preference for host components. The widget reduces its own transitions. Its existing content rules continue to apply only when the widget setting is explicitly enabled.
 
 ## 1.0.8 - 2026-11-05
 
